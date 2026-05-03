@@ -33,7 +33,7 @@ def answer_legal_query(query: str, document_id: int, top_k: int = 5) -> dict:
 
 
 def _call_groq(query: str, context: str) -> str:
-    api_key = "***REMOVED***"
+    api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         return _rule_based_answer(query, context)
     try:

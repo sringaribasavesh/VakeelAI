@@ -71,7 +71,7 @@ Generate the complete document now:"""
 
 
 def _call_groq(prompt: str) -> str:
-    api_key = "***REMOVED***"
+    api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         return _template_fallback(prompt)
     try:

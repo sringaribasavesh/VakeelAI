@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.pyre/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+pip-wheel-metadata/
+*.egg-info/
+
+# Environment files
+.env
+vakeelai/.env
+
+# Flask / instance / runtime
+instance/
+*.sqlite3
+*.db
+*.db-journal
+*.log
+
+# Local uploaded / generated data
+vakeelai/data/
+vakeelai/logs/
+vakeelai/app/static/uploads/
+vakeelai/data/chroma_db/
+
+# IDE / editor
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# OS
+.DS_Store
+Thumbs.db

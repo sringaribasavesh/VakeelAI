@@ -728,7 +728,7 @@ RULES:
 
 
 def _call_groq(messages: list) -> str:
-    api_key = "***REMOVED***"
+    api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         return "⚠️ Please add your GROQ_API_KEY to the .env file to enable the AI Legal Chat. Get a free key at https://console.groq.com"
 
