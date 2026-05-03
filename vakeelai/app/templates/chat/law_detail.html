@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ law_name }} · VakeelAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-scale-balanced"></i> {{ law_name }}</h2>
+  <a href="{{ url_for('chat.index') }}" class="btn btn-outline">
+    <i class="fa fa-arrow-left"></i> Back to Chat
+  </a>
+</div>
+{% if law %}
+<div class="section-card answer-card">
+  {% if law.full_name %}<h3>{{ law.full_name }}</h3>{% endif %}
+  {% if law.replaces %}<p><b>Replaces:</b> {{ law.replaces }}</p>{% endif %}
+  {% if law.effective %}<p><b>Effective:</b> {{ law.effective }}</p>{% endif %}
+  {% if law.description %}<div class="answer-text">{{ law.description }}</div>{% endif %}
+</div>
+{% if law.sections %}
+<div class="section-card">
+  <h3><i class="fa fa-list"></i> Key Sections</h3>
+  {% for sec, desc in law.sections.items() %}
+  <div style="padding:.6rem .8rem;border-bottom:1px solid #f1f5f9;font-size:.88rem">
+    <b style="color:#1a3c5e">{{ sec }}</b> — {{ desc }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% if law.key_provisions %}
+<div class="section-card">
+  <h3><i class="fa fa-key"></i> Key Provisions</h3>
+  {% for key, val in law.key_provisions.items() %}
+  <div style="padding:.6rem .8rem;border-bottom:1px solid #f1f5f9;font-size:.88rem">
+    <b style="color:#1a3c5e">{{ key }}</b> — {{ val }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% if law.remedies %}<div class="section-card"><h3>Remedies</h3><p>{{ law.remedies }}</p></div>{% endif %}
+{% if law.complaint %}<div class="section-card"><h3>Where to Complain</h3><p>{{ law.complaint }}</p></div>{% endif %}
+{% else %}
+<div class="empty-state section-card"><i class="fa fa-search"></i><p>Law not found. <a href="{{ url_for('chat.index') }}">Ask in chat</a>.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Risk Report · {{ doc.original_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-shield-halved"></i> Risk Report — {{ doc.original_name }}</h2>
+  <a href="{{ url_for('documents.view', doc_id=doc.id) }}" class="btn btn-outline">
+    <i class="fa fa-arrow-left"></i> Back
+  </a>
+</div>
+
+{% if risk %}
+
+<!-- 🔥 Risk Score Banner -->
+<div class="risk-banner risk-{{ risk.risk_level|lower }}">
+  <div class="risk-score-display">
+    <div class="risk-score-number">{{ risk.risk_score }}</div>
+    <div class="risk-score-label">Risk Score / 100</div>
+  </div>
+  <div class="risk-level-display">
+    <i class="fa fa-{% if risk.risk_level=='High' %}fire{% elif risk.risk_level=='Medium' %}exclamation-triangle{% else %}check-circle{% endif %}"></i>
+    <span>{{ risk.risk_level }} Risk</span>
+  </div>
+</div>
+
+<!-- 🔥 Executive Summary -->
+<div class="section-card">
+  <h3><i class="fa fa-bolt text-yellow"></i> Key Insights</h3>
+  <div class="summary-grid">
+    <div><b>Total Clauses:</b> {{ risk.summary.total_clauses }}</div>
+    <div><b>High Risk Issues:</b> <span class="text-red">{{ risk.summary.high_risks }}</span></div>
+    <div><b>Medium Risk Issues:</b> <span class="text-orange">{{ risk.summary.medium_risks }}</span></div>
+  </div>
+</div>
+
+<div class="risk-grid">
+
+  <!-- 🔴 Clause-Level Risk (NEW FEATURE) -->
+  <div class="section-card full-width">
+    <h3><i class="fa fa-layer-group text-red"></i> Clause-Level Risk Analysis</h3>
+
+    {% if risk.clause_risks %}
+      {% for c in risk.clause_risks %}
+        <div class="clause-risk-card {% if c.risk_score > 5 %}high{% elif c.risk_score > 2 %}medium{% else %}low{% endif %}">
+          
+          <div class="clause-header">
+            <b>{{ c.clause }}</b>
+            <span class="badge">
+              Score: {{ c.risk_score }}
+            </span>
+          </div>
+
+          {% if c.flags %}
+            {% for f in c.flags %}
+              <div class="flag-item">
+                <span class="badge badge-{{ f.severity|lower }}">{{ f.severity }}</span>
+                <b>{{ f.keyword }}</b> — {{ f.reason }}
+
+                {% if f.snippet %}
+                  <div class="snippet">
+                    “…{{ f.snippet }}…”
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="success-msg">
+              <i class="fa fa-check-circle"></i> No major risks detected
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Missing Clauses -->
+  <div class="section-card">
+    <h3><i class="fa fa-triangle-exclamation text-orange"></i> Missing Clauses
+      <span class="badge badge-danger">{{ risk.missing_clauses|length }}</span>
+    </h3>
+    {% if risk.missing_clauses %}
+      {% for clause in risk.missing_clauses %}
+        <div class="missing-clause-item">
+          <i class="fa fa-xmark text-red"></i> {{ clause }}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="success-msg"><i class="fa fa-check-circle"></i> All essential clauses present</div>
+    {% endif %}
+  </div>
+
+  <!-- Flagged Keywords -->
+  <div class="section-card">
+    <h3><i class="fa fa-flag text-red"></i> Risky Terms
+      <span class="badge badge-danger">{{ risk.flagged_keywords|length }}</span>
+    </h3>
+    {% for kw in risk.flagged_keywords %}
+      <div class="keyword-flag">
+        <span class="badge badge-{{ kw.severity|lower }}">{{ kw.severity }}</span>
+        <b>"{{ kw.keyword }}"</b>
+        <div class="text-muted">in {{ kw.found_in_clause }}</div>
+        <p>{{ kw.reason }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Recommendations -->
+  <div class="section-card">
+    <h3><i class="fa fa-lightbulb text-yellow"></i> Recommendations</h3>
+    <ul class="recommendation-list">
+      {% for rec in risk.recommendations %}
+        <li><i class="fa fa-arrow-right"></i> {{ rec }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+</div>
+
+{% else %}
+<div class="section-card empty-state">
+  <i class="fa fa-hourglass-half"></i>
+  <p>Document not yet processed. <a href="{{ url_for('documents.process', doc_id=doc.id) }}">Process now</a>.</p>
+</div>
+{% endif %}
+
+{% endblock %}

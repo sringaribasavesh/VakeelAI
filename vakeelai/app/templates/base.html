@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}VakeelAI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<nav class="navbar">
+  <div class="nav-brand">
+    <i class="fa-solid fa-scale-balanced"></i> VakeelAI
+  </div>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard.index') }}"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="{{ url_for('documents.index') }}"><i class="fa fa-file-contract"></i> Documents</a>
+    <a href="{{ url_for('documents.upload') }}"><i class="fa fa-upload"></i> Upload</a>
+    <a href="{{ url_for('draft.create') }}"><i class="fa fa-pen-nib"></i> Draft</a>
+    <a href="{{ url_for('comparator.index') }}"><i class="fa fa-scale-balanced"></i> Compare</a>
+    <a href="{{ url_for('lawyer.find') }}"><i class="fa fa-user-tie"></i> Find Lawyer</a>
+    <a href="{{ url_for('chat.index') }}" style="background:rgba(201,168,76,.2);color:#c9a84c"><i class="fa fa-comments"></i> Legal Chat</a>
+    {% if current_user.is_admin %}
+    <a href="{{ url_for('admin.index') }}"><i class="fa fa-shield"></i> Admin</a>
+    {% endif %}
+    <a href="{{ url_for('auth.logout') }}" class="nav-logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+<main class="main-content">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="alerts-container">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.remove()">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+
+
+</body>
+</html>

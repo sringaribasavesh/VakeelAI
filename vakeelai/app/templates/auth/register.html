@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Register · VakeelAI{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <i class="fa-solid fa-scale-balanced"></i>
+      <h1>VakeelAI</h1>
+      <p>Create your account</p>
+    </div>
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="yourname" required/>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="you@example.com" required/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Min. 6 characters" required/>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" name="confirm_password" placeholder="Repeat password" required/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+    </form>
+    <p class="auth-switch">Already have an account?
+      <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

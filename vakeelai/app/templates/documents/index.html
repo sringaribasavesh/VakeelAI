@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}My Documents · VakeelAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-file-contract"></i> My Documents</h2>
+  <a href="{{ url_for('documents.upload') }}" class="btn btn-primary">
+    <i class="fa fa-upload"></i> Upload New
+  </a>
+</div>
+
+{% if docs %}
+<div class="section-card">
+  <table class="data-table">
+    <thead>
+      <tr><th>Document</th><th>Type</th><th>Size</th><th>Status</th><th>Risk</th><th>Date</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for doc in docs %}
+      <tr>
+        <td><i class="fa fa-file-pdf text-red"></i> {{ doc.original_name }}</td>
+        <td>{{ doc.file_type|upper }}</td>
+        <td>{{ "%.1f"|format(doc.file_size / 1024) }} KB</td>
+        <td><span class="badge badge-{{ doc.status }}">{{ doc.status }}</span></td>
+        <td>
+          {% if doc.risk_level %}
+            <span class="badge badge-risk-{{ doc.risk_level|lower }}">{{ doc.risk_level }}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td>{{ doc.uploaded_at.strftime('%d %b %Y, %H:%M') }}</td>
+        <td class="action-btns">
+          {% if doc.status == 'uploaded' %}
+            <a href="{{ url_for('documents.process', doc_id=doc.id) }}" class="btn btn-sm btn-primary">Process</a>
+          {% elif doc.status == 'ready' %}
+            <a href="{{ url_for('documents.view',  doc_id=doc.id) }}" class="btn btn-sm btn-outline">View</a>
+            <a href="{{ url_for('qa.ask',           doc_id=doc.id) }}" class="btn btn-sm btn-primary">Ask AI</a>
+            <a href="{{ url_for('risk.report',      doc_id=doc.id) }}" class="btn btn-sm btn-warning">Risk</a>
+          {% elif doc.status == 'processing' %}
+            <span class="badge badge-processing">Processing…</span>
+          {% else %}
+            <a href="{{ url_for('documents.process', doc_id=doc.id) }}" class="btn btn-sm btn-warning">Retry</a>
+          {% endif %}
+          <form method="POST" action="{{ url_for('documents.delete', doc_id=doc.id) }}"
+                onsubmit="return confirm('Delete this document?')" style="display:inline">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state section-card">
+  <i class="fa fa-file-circle-plus"></i>
+  <p>No documents uploaded yet.</p>
+  <a href="{{ url_for('documents.upload') }}" class="btn btn-primary">Upload Your First Contract</a>
+</div>
+{% endif %}
+{% endblock %}

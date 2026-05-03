@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Plain English · {{ doc.original_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-language"></i> Plain English Explainer — {{ doc.original_name }}</h2>
+  <a href="{{ url_for('documents.view', doc_id=doc.id) }}" class="btn btn-outline">
+    <i class="fa fa-arrow-left"></i> Back
+  </a>
+</div>
+
+<div class="section-card">
+  <div class="info-box">
+    <i class="fa fa-lightbulb"></i>
+    <b>How it works:</b> Click "Explain in Simple English" on any clause below.
+    VakeelAI will translate complex legal language into plain words anyone can understand —
+    something ChatGPT/Gemini can't do with YOUR actual document clauses!
+  </div>
+</div>
+
+<div id="explanationBox" style="display:none" class="section-card answer-card">
+  <h3><i class="fa fa-comment-dots"></i> Simple Explanation — <span id="explainTitle"></span></h3>
+  <div id="explainContent" class="answer-text" style="white-space:pre-wrap"></div>
+</div>
+
+{% for clause in clauses %}
+<div class="clause-card">
+  <div class="clause-header" onclick="toggleClause(this)">
+    <div class="clause-meta">
+      <span class="clause-num">#{{ clause.clause_index }}</span>
+      <span class="clause-title">{{ clause.title }}</span>
+      <span class="badge badge-label">{{ clause.label }}</span>
+    </div>
+    <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); explainClause({{ clause.id }}, '{{ clause.title }}')">
+      <i class="fa fa-language"></i> Explain Simply
+    </button>
+    <i class="fa fa-chevron-down clause-toggle-icon"></i>
+  </div>
+  <div class="clause-body" style="display:none">
+    <p>{{ clause.text }}</p>
+  </div>
+</div>
+{% endfor %}
+
+<script>
+function toggleClause(header) {
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('.clause-toggle-icon');
+  body.style.display = body.style.display === 'none' ? 'block' : 'none';
+  icon.classList.toggle('fa-chevron-down');
+  icon.classList.toggle('fa-chevron-up');
+}
+
+function explainClause(clauseId, title) {
+  const box     = document.getElementById('explanationBox');
+  const content = document.getElementById('explainContent');
+  const titleEl = document.getElementById('explainTitle');
+  box.style.display = 'block';
+  titleEl.textContent = title;
+  content.textContent = '⏳ Analyzing clause in plain English...';
+  box.scrollIntoView({behavior: 'smooth'});
+
+  fetch('/simplifier/explain', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({clause_id: clauseId})
+  })
+  .then(r => r.json())
+  .then(data => {
+    content.textContent = data.explanation;
+  })
+  .catch(() => {
+    content.textContent = 'Error generating explanation. Please try again.';
+  });
+}
+</script>
+{% endblock %}

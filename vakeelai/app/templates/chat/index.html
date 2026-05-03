@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}Legal Chat · VakeelAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-comments"></i> VakeelAI Legal Chat</h2>
+  <span class="badge badge-ready">All Indian Laws + BNS 2023</span>
+</div>
+
+<div style="display:grid;grid-template-columns:280px 1fr;gap:1.25rem;height:75vh">
+
+  <!-- Sidebar: Law Explorer -->
+  <div class="section-card" style="overflow-y:auto;margin-bottom:0">
+    <h3 style="font-size:.9rem"><i class="fa fa-book-open"></i> Explore Laws</h3>
+    <input type="text" id="lawSearch" placeholder="Search laws..."
+           oninput="filterLaws(this.value)"
+           style="width:100%;padding:.5rem .75rem;border:1.5px solid #e2e8f0;border-radius:6px;font-size:.82rem;margin-bottom:.75rem"/>
+    <div id="lawList">
+      {% for law in laws %}
+      <div class="law-item" data-law="{{ law }}"
+           onclick="askAboutLaw('{{ law }}')"
+           style="padding:.5rem .6rem;border-radius:6px;cursor:pointer;font-size:.82rem;
+                  color:#1a3c5e;border-left:3px solid transparent;margin-bottom:2px;
+                  transition:all .15s">
+        <i class="fa fa-scale-balanced" style="font-size:.7rem;margin-right:.3rem"></i>
+        {{ law }}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #e2e8f0">
+      <p style="font-size:.78rem;color:#64748b;font-weight:600;margin-bottom:.5rem">QUICK SITUATIONS</p>
+      {% for situation in [
+        "I was cheated online and lost money",
+        "My employer is not paying my salary",
+        "I received a fake product from online shopping",
+        "Someone is stalking me online",
+        "Builder is not giving possession of my flat",
+        "I was harassed at my workplace",
+        "My personal data was leaked",
+        "Someone filed a false case against me",
+        "I want to know about BNS 2023",
+        "I want to file an RTI application",
+        "Explain BNSS 2023",
+        "What is DPDP Act 2023"
+      ] %}
+      <div onclick="setMessage('{{ situation }}')"
+           style="padding:.4rem .5rem;border-radius:5px;cursor:pointer;font-size:.78rem;
+                  color:#475569;background:#f8fafc;margin-bottom:3px;transition:background .15s"
+           onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#f8fafc'">
+        {{ situation }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Chat Area -->
+  <div style="display:flex;flex-direction:column;height:100%">
+    <!-- Messages -->
+    <div id="chatMessages" class="section-card"
+         style="flex:1;overflow-y:auto;margin-bottom:0;border-radius:10px 10px 0 0;padding:1rem">
+
+      <!-- Welcome message -->
+      <div class="chat-msg bot-msg" style="display:flex;gap:.75rem;margin-bottom:1rem">
+        <div style="width:36px;height:36px;background:#1a3c5e;border-radius:50%;display:flex;
+                    align-items:center;justify-content:center;flex-shrink:0">
+          <i class="fa fa-scale-balanced" style="color:#fff;font-size:.9rem"></i>
+        </div>
+        <div style="background:#f0f6ff;border-radius:0 10px 10px 10px;padding:.85rem 1rem;
+                    max-width:85%;font-size:.9rem;line-height:1.7">
+          <b>Welcome to VakeelAI Legal Chat!</b><br><br>
+          I can help you with:
+          <ul style="margin:.5rem 0 0 1rem;line-height:1.9">
+            <li>🔍 Explain any Indian law in simple language</li>
+            <li>⚖️ Advise what action you can take in your situation</li>
+            <li>📋 Guide you step-by-step on filing complaints</li>
+            <li>🏛️ Tell you which court/authority to approach</li>
+            <li>👨‍⚖️ Suggest what type of lawyer you need</li>
+            <li>📱 Share online complaint portal links</li>
+          </ul>
+          <br>
+          <b>I know all Indian laws including the new BNS 2023, BNSS 2023, BSA 2023!</b><br><br>
+          <i style="color:#64748b">Describe your situation or ask about any law to get started.</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div style="background:#fff;border:1px solid #e2e8f0;border-top:none;
+                border-radius:0 0 10px 10px;padding:.75rem">
+      <div style="display:flex;gap:.5rem;align-items:flex-end">
+        <textarea id="chatInput" rows="2"
+                  placeholder="Describe your situation or ask about any law... e.g. 'I was cheated by an online seller' or 'Explain BNS Section 307'"
+                  style="flex:1;padding:.65rem .9rem;border:1.5px solid #e2e8f0;border-radius:8px;
+                         font-size:.9rem;resize:none;font-family:inherit;line-height:1.5"
+                  onkeydown="handleKey(event)"></textarea>
+        <button onclick="sendMessage()"
+                style="background:#1a3c5e;color:#fff;border:none;border-radius:8px;
+                       padding:.65rem 1.1rem;cursor:pointer;font-size:.9rem;white-space:nowrap;
+                       display:flex;align-items:center;gap:.4rem">
+          <i class="fa fa-paper-plane"></i> Send
+        </button>
+      </div>
+      <div style="font-size:.75rem;color:#94a3b8;margin-top:.4rem">
+        Press Enter to send · Shift+Enter for new line · Not a substitute for professional legal advice
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.law-item:hover { background:#eff6ff !important; border-left-color:#2563a8 !important; }
+.chat-msg { margin-bottom:1rem; }
+.user-msg { flex-direction:row-reverse; }
+.user-msg > div:last-child { background:#1a3c5e; color:#fff; border-radius:10px 0 10px 10px; }
+.typing { display:flex; gap:.4rem; padding:.75rem 1rem; }
+.dot { width:8px; height:8px; background:#94a3b8; border-radius:50%; animation:bounce .9s infinite; }
+.dot:nth-child(2) { animation-delay:.15s; }
+.dot:nth-child(3) { animation-delay:.3s; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.law-card { background:#f0f6ff; border:1px solid #bfdbfe; border-radius:8px; padding:.75rem; margin-top:.75rem; font-size:.85rem; }
+</style>
+
+<script>
+let chatHistory = [];
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function setMessage(text) {
+  document.getElementById('chatInput').value = text;
+  document.getElementById('chatInput').focus();
+}
+
+function askAboutLaw(law) {
+  setMessage('Explain ' + law + ' in detail with all sections, penalties, and how to use it');
+  sendMessage();
+}
+
+function filterLaws(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('.law-item').forEach(item => {
+    item.style.display = item.dataset.law.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function addMessage(role, content, extras) {
+  const container = document.getElementById('chatMessages');
+  const isBot = role === 'assistant';
+
+  const wrapper = document.createElement('div');
+  wrapper.className = `chat-msg ${isBot ? 'bot-msg' : 'user-msg'}`;
+  wrapper.style.cssText = 'display:flex;gap:.75rem;margin-bottom:1rem';
+
+  const avatar = document.createElement('div');
+  avatar.style.cssText = `width:36px;height:36px;background:${isBot ? '#1a3c5e' : '#2563a8'};
+    border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0`;
+  avatar.innerHTML = `<i class="fa fa-${isBot ? 'scale-balanced' : 'user'}" style="color:#fff;font-size:.9rem"></i>`;
+
+  const bubble = document.createElement('div');
+  bubble.style.cssText = `background:${isBot ? '#f0f6ff' : '#1a3c5e'};color:${isBot ? '#1e293b' : '#fff'};
+    border-radius:${isBot ? '0 10px 10px 10px' : '10px 0 10px 10px'};
+    padding:.85rem 1rem;max-width:85%;font-size:.9rem;line-height:1.7`;
+
+  // Format markdown-like content
+  let html = content
+    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+    .replace(/^### (.*)/gm, '<h4 style="color:#1a3c5e;margin:.5rem 0 .25rem">$1</h4>')
+    .replace(/^## (.*)/gm, '<h3 style="color:#1a3c5e;margin:.5rem 0 .25rem">$1</h3>')
+    .replace(/^🔍|^⚖️|^💪|^📋|^🏛️|^⚡|^🧑‍⚖️/gm, '<br>$&')
+    .replace(/\n/g, '<br>');
+  bubble.innerHTML = html;
+
+  // Add law cards and portals if present
+  if (extras && extras.applicable_laws && extras.applicable_laws.length > 0) {
+    const lawDiv = document.createElement('div');
+    lawDiv.className = 'law-card';
+    lawDiv.innerHTML = '<b>⚖️ Applicable Laws:</b><br>' +
+      extras.applicable_laws.map(l => `<span style="display:inline-block;background:#dbeafe;color:#1e40af;
+        padding:.15rem .5rem;border-radius:12px;font-size:.78rem;margin:.2rem .2rem 0 0">${l}</span>`).join('');
+    bubble.appendChild(lawDiv);
+  }
+
+  if (extras && extras.complaint_portals && extras.complaint_portals.length > 0) {
+    const portalDiv = document.createElement('div');
+    portalDiv.className = 'law-card';
+    portalDiv.style.background = '#f0fdf4';
+    portalDiv.style.borderColor = '#86efac';
+    portalDiv.innerHTML = '<b>🏛️ File Complaint At:</b><br>' +
+      extras.complaint_portals.map(p =>
+        `<div style="margin-top:.4rem">
+          <a href="${p.url}" target="_blank" style="color:#1a3c5e;font-weight:600">${p.name}</a>
+          ${p.helpline ? `<span style="color:#16a34a;margin-left:.5rem">📞 ${p.helpline}</span>` : ''}
+          <br><span style="font-size:.78rem;color:#475569">${p.for}</span>
+        </div>`).join('');
+    bubble.appendChild(portalDiv);
+  }
+
+  if (isBot) { wrapper.appendChild(avatar); wrapper.appendChild(bubble); }
+  else { wrapper.appendChild(bubble); wrapper.appendChild(avatar); }
+
+  container.appendChild(wrapper);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showTyping() {
+  const container = document.getElementById('chatMessages');
+  const typing = document.createElement('div');
+  typing.id = 'typingIndicator';
+  typing.style.cssText = 'display:flex;gap:.75rem;margin-bottom:1rem';
+  typing.innerHTML = `
+    <div style="width:36px;height:36px;background:#1a3c5e;border-radius:50%;display:flex;
+                align-items:center;justify-content:center;flex-shrink:0">
+      <i class="fa fa-scale-balanced" style="color:#fff;font-size:.9rem"></i>
+    </div>
+    <div style="background:#f0f6ff;border-radius:0 10px 10px 10px;padding:.75rem 1rem">
+      <div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <div style="font-size:.78rem;color:#64748b;margin-top:.25rem">Analyzing your situation...</div>
+    </div>`;
+  container.appendChild(typing);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const input   = document.getElementById('chatInput');
+  const message = input.value.trim();
+  if (!message) return;
+
+  input.value = '';
+  addMessage('user', message, null);
+  chatHistory.push({ role: 'user', content: message });
+  showTyping();
+
+  try {
+    const res = await fetch('/chat/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, history: chatHistory.slice(-8) })
+    });
+    const data = await res.json();
+    hideTyping();
+    addMessage('assistant', data.answer, data);
+    chatHistory.push({ role: 'assistant', content: data.answer });
+  } catch (err) {
+    hideTyping();
+    addMessage('assistant', '❌ Connection error. Please check your internet and try again.', null);
+  }
+}
+</script>
+{% endblock %}

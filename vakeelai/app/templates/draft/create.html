@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Generate Draft · VakeelAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-pen-nib"></i> Legal Document Draft Generator</h2>
+</div>
+
+<div class="draft-layout">
+  <div class="section-card" style="max-width:600px">
+    <h3>Document Details</h3>
+    <form method="POST" action="{{ url_for('draft.create') }}">
+      <div class="form-group">
+        <label>Document Type</label>
+        <select name="draft_type">
+          {% for key, label in draft_types.items() %}
+            <option value="{{ key }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Party A (First Party / Your Name / Company)</label>
+        <input type="text" name="party_a" placeholder="e.g. ABC Technologies Pvt. Ltd." required/>
+      </div>
+      <div class="form-group">
+        <label>Party B (Second Party / Other Party)</label>
+        <input type="text" name="party_b" placeholder="e.g. XYZ Solutions Pvt. Ltd." required/>
+      </div>
+      <div class="form-group">
+        <label>Purpose / Description</label>
+        <textarea name="purpose" rows="3"
+          placeholder="e.g. Software development services for a mobile app project for 12 months"
+          required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Additional Details <small>(optional)</small></label>
+        <textarea name="extra_info" rows="2"
+          placeholder="e.g. Payment: ₹5,00,000. Jurisdiction: Bengaluru."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">
+        <i class="fa fa-wand-magic-sparkles"></i> Generate Draft
+      </button>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="section-card draft-output">
+    <div class="draft-output-header">
+      <h3><i class="fa fa-file-lines"></i> {{ result.title }}</h3>
+      <form method="POST" action="{{ url_for('draft.download') }}" style="display:inline">
+        <input type="hidden" name="content" value="{{ result.content }}"/>
+        <input type="hidden" name="title"   value="{{ result.title }}"/>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa fa-download"></i> Download as DOCX
+        </button>
+      </form>
+    </div>
+    <div class="draft-content">
+      <pre>{{ result.content }}</pre>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

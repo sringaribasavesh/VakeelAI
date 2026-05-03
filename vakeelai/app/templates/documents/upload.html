@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Upload Contract · VakeelAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-upload"></i> Upload Legal Document</h2>
+</div>
+
+<div class="section-card" style="max-width:600px;margin:auto">
+  <form method="POST" enctype="multipart/form-data" action="{{ url_for('documents.upload') }}">
+    <div class="upload-zone" id="uploadZone"
+         onclick="document.getElementById('fileInput').click()">
+      <i class="fa fa-cloud-upload-alt"></i>
+      <p>Click to browse or drag & drop your file here</p>
+      <small>Supported: PDF, DOCX · Max 32 MB</small>
+      <input type="file" id="fileInput" name="file"
+             accept=".pdf,.docx,.doc" style="display:none"
+             onchange="showFileName(this)"/>
+    </div>
+    <div id="fileName" class="file-name-display" style="display:none"></div>
+
+    <div class="info-box">
+      <i class="fa fa-info-circle"></i>
+      After upload, the system will:
+      <ol>
+        <li>Extract and segment clauses</li>
+        <li>Classify each clause using Legal-BERT</li>
+        <li>Store embeddings in ChromaDB</li>
+        <li>Run risk analysis automatically</li>
+      </ol>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-full">
+      <i class="fa fa-upload"></i> Upload & Process
+    </button>
+  </form>
+</div>
+
+<script>
+function showFileName(input) {
+  const display = document.getElementById('fileName');
+  if (input.files && input.files[0]) {
+    display.style.display = 'block';
+    display.innerHTML = '<i class="fa fa-file-pdf"></i> ' + input.files[0].name;
+  }
+}
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag-over');
+  const input = document.getElementById('fileInput');
+  input.files = e.dataTransfer.files;
+  showFileName(input);
+});
+</script>
+{% endblock %}

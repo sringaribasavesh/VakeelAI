@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.original_name }} · VakeelAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-file-contract"></i> {{ doc.original_name }}</h2>
+  <div class="action-btns">
+    {% if doc.status == 'ready' %}
+    <a href="{{ url_for('qa.ask',           doc_id=doc.id) }}" class="btn btn-primary">
+      <i class="fa fa-robot"></i> Ask AI
+    </a>
+    <a href="{{ url_for('risk.report',      doc_id=doc.id) }}" class="btn btn-warning">
+      <i class="fa fa-shield-halved"></i> Risk
+    </a>
+    <a href="{{ url_for('simplifier.index', doc_id=doc.id) }}" class="btn btn-outline">
+      <i class="fa fa-language"></i> Plain English
+    </a>
+    <a href="{{ url_for('compliance.check', doc_id=doc.id) }}" class="btn btn-outline">
+      <i class="fa fa-gavel"></i> Law Check
+    </a>
+    <a href="{{ url_for('lawyer.find',      doc_id=doc.id) }}" class="btn btn-outline">
+      <i class="fa fa-user-tie"></i> Find Lawyer
+    </a>
+    {% endif %}
+    <a href="{{ url_for('documents.index') }}" class="btn btn-outline">
+      <i class="fa fa-arrow-left"></i> Back
+    </a>
+  </div>
+</div>
+
+<div class="doc-meta section-card">
+  <div class="meta-grid">
+    <div><b>Status</b> <span class="badge badge-{{ doc.status }}">{{ doc.status }}</span></div>
+    <div><b>Type</b> {{ doc.file_type|upper }}</div>
+    <div><b>Size</b> {{ "%.1f"|format(doc.file_size/1024) }} KB</div>
+    <div><b>Uploaded</b> {{ doc.uploaded_at.strftime('%d %b %Y') }}</div>
+    {% if doc.risk_level %}
+    <div><b>Risk Level</b>
+      <span class="badge badge-risk-{{ doc.risk_level|lower }}">{{ doc.risk_level }} ({{ doc.risk_score }})</span>
+    </div>
+    {% endif %}
+    <div><b>Clauses Found</b> {{ clauses|length }}</div>
+  </div>
+</div>
+
+{% if clauses %}
+<div class="section-card">
+  <h3><i class="fa fa-list"></i> Extracted Clauses</h3>
+  <div class="clause-search">
+    <input type="text" id="clauseSearch" placeholder="Search clauses…"
+           oninput="filterClauses(this.value)"/>
+  </div>
+  <div id="clauseList">
+  {% for clause in clauses %}
+    <div class="clause-card" data-label="{{ clause.label }}" data-title="{{ clause.title }}">
+      <div class="clause-header" onclick="toggleClause(this)">
+        <div class="clause-meta">
+          <span class="clause-num">#{{ clause.clause_index }}</span>
+          <span class="clause-title">{{ clause.title }}</span>
+          <span class="badge badge-label">{{ clause.label }}</span>
+          <span class="badge badge-page">Pg {{ clause.page_number }}</span>
+        </div>
+        <span class="clause-confidence" title="Classifier confidence">
+          {{ "%.0f"|format(clause.confidence * 100) }}%
+        </span>
+        <i class="fa fa-chevron-down clause-toggle-icon"></i>
+      </div>
+      <div class="clause-body" style="display:none">
+        <p>{{ clause.text }}</p>
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<script>
+function toggleClause(header) {
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('.clause-toggle-icon');
+  body.style.display = body.style.display === 'none' ? 'block' : 'none';
+  icon.classList.toggle('fa-chevron-down');
+  icon.classList.toggle('fa-chevron-up');
+}
+function filterClauses(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('.clause-card').forEach(card => {
+    const match = card.dataset.label.toLowerCase().includes(q)
+                || card.dataset.title.toLowerCase().includes(q)
+                || card.querySelector('.clause-body p').textContent.toLowerCase().includes(q);
+    card.style.display = match ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

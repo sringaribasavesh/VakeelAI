@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Compliance Check · {{ doc.original_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-gavel"></i> Indian Law Compliance — {{ doc.original_name }}</h2>
+  <a href="{{ url_for('documents.view', doc_id=doc.id) }}" class="btn btn-outline">
+    <i class="fa fa-arrow-left"></i> Back
+  </a>
+</div>
+
+<div class="section-card">
+  <div class="info-box">
+    <i class="fa fa-landmark"></i>
+    <b>Unique Feature:</b> Checks your contract against key Indian laws —
+    IT Act 2000, Indian Contract Act 1872, Arbitration Act 1996, DPDP Act 2023 and more.
+    No other AI tool does this automatically!
+  </div>
+</div>
+
+<!-- Compliance Score -->
+<div class="risk-banner {% if report.compliance_score >= 70 %}risk-low{% elif report.compliance_score >= 40 %}risk-medium{% else %}risk-high{% endif %}">
+  <div class="risk-score-display">
+    <div class="risk-score-number">{{ report.compliance_score }}%</div>
+    <div class="risk-score-label">Compliance Score</div>
+  </div>
+  <div class="risk-level-display">
+    <i class="fa fa-gavel"></i>
+    <span>{{ report.applicable_laws|length }} Laws Checked</span>
+  </div>
+</div>
+
+<div class="risk-grid">
+  <!-- Applicable Laws -->
+  <div class="section-card">
+    <h3><i class="fa fa-book-open text-blue"></i> Applicable Indian Laws</h3>
+    {% for law in report.applicable_laws %}
+      <div class="missing-clause-item" style="background:#dbeafe;color:#1e40af">
+        <i class="fa fa-scale-balanced"></i> {{ law }}
+      </div>
+    {% endfor %}
+    {% if not report.applicable_laws %}
+      <p class="text-muted">No specific laws detected for this contract type.</p>
+    {% endif %}
+  </div>
+
+  <!-- Compliance Gaps -->
+  <div class="section-card">
+    <h3><i class="fa fa-triangle-exclamation text-orange"></i> Compliance Gaps
+      <span class="badge badge-danger">{{ report.compliance_gaps|length }}</span>
+    </h3>
+    {% for gap in report.compliance_gaps %}
+      <div class="keyword-flag">
+        <div class="kw-header">
+          <span class="kw-text">{{ gap.law }}</span>
+        </div>
+        <p class="kw-reason"><i class="fa fa-xmark text-red"></i> {{ gap.requirement }}</p>
+        <p class="kw-reason" style="color:#0369a1"><i class="fa fa-lightbulb"></i> {{ gap.tip }}</p>
+      </div>
+    {% endfor %}
+    {% if not report.compliance_gaps %}
+      <div class="success-msg"><i class="fa fa-check-circle"></i> No compliance gaps detected!</div>
+    {% endif %}
+  </div>
+
+  <!-- Compliant Items -->
+  <div class="section-card">
+    <h3><i class="fa fa-check-circle text-green"></i> Compliant Items
+      <span class="badge badge-ready">{{ report.compliant_items|length }}</span>
+    </h3>
+    {% for item in report.compliant_items %}
+      <div class="missing-clause-item" style="background:#dcfce7;color:#166534">
+        <i class="fa fa-check"></i> <b>{{ item.law }}:</b> {{ item.requirement }}
+      </div>
+    {% endfor %}
+    {% if not report.compliant_items %}
+      <p class="text-muted">No compliant items detected yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

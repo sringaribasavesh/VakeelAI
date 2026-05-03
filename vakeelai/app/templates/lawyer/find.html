@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Find a Lawyer · VakeelAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-user-tie"></i> Find a Lawyer Near You</h2>
+  {% if doc %}
+  <a href="{{ url_for('documents.view', doc_id=doc.id) }}" class="btn btn-outline">
+    <i class="fa fa-arrow-left"></i> Back to Document
+  </a>
+  {% endif %}
+</div>
+
+<div class="section-card">
+  <div class="info-box">
+    <i class="fa fa-location-dot"></i>
+    <b>Unique Feature:</b> VakeelAI analyzes your contract, detects the type of legal matter,
+    and finds qualified lawyers in your area who specialize in exactly what you need!
+  </div>
+
+  <h3><i class="fa fa-search"></i> Search Lawyers</h3>
+  <form method="POST" action="{{ url_for('lawyer.find') }}">
+    {% if doc_id %}<input type="hidden" name="doc_id" value="{{ doc_id }}">{% endif %}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div class="form-group">
+        <label><i class="fa fa-location-dot"></i> Your City / Locality</label>
+        <input type="text" name="locality"
+               placeholder="e.g. Bengaluru, Koramangala Bengaluru, Mumbai, Delhi"
+               required/>
+        <small style="color:#64748b">Enter your city or specific area for accurate results</small>
+      </div>
+      <div class="form-group">
+        <label><i class="fa fa-briefcase"></i> Type of Legal Matter</label>
+        <select name="case_type">
+          <option value="">-- Auto-detect from document --</option>
+          <option value="corporate contract">Corporate / Contract Law</option>
+          <option value="intellectual property">Intellectual Property (IP)</option>
+          <option value="employment labour">Employment / Labour Law</option>
+          <option value="property real estate">Property / Real Estate</option>
+          <option value="criminal defence">Criminal Defence</option>
+          <option value="family divorce">Family / Divorce / Matrimonial</option>
+          <option value="tax gst">Tax / GST / Income Tax</option>
+          <option value="arbitration dispute">Arbitration / Dispute Resolution</option>
+          <option value="consumer protection">Consumer Protection</option>
+          <option value="cyber crime it">Cyber Crime / IT Law</option>
+          <option value="data privacy">Data Privacy / DPDP Act</option>
+          <option value="banking finance">Banking / Finance</option>
+          <option value="startup company">Startup / Company Formation</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-full">
+      <i class="fa fa-magnifying-glass"></i> Find Lawyers Near Me
+    </button>
+  </form>
+</div>
+
+{% if result %}
+<!-- Results Header -->
+<div class="section-card" style="border-left:4px solid #1a3c5e">
+  <h3><i class="fa fa-gavel"></i> Results for {{ result.locality }}
+    <span class="badge badge-label">{{ result.specialization }}</span>
+    <span class="badge badge-ready">{{ result.total_found }} found</span>
+  </h3>
+</div>
+
+<!-- AI Tip -->
+{% if result.ai_tip %}
+<div class="section-card answer-card">
+  <h3><i class="fa fa-robot"></i> AI Legal Hiring Advice</h3>
+  <div class="answer-text">{{ result.ai_tip }}</div>
+</div>
+{% endif %}
+
+<!-- Lawyer Cards -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;margin-bottom:1.5rem">
+  {% for lawyer in result.lawyers %}
+  <div class="section-card" style="margin-bottom:0;border-top:3px solid #1a3c5e">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem">
+      <div>
+        <h4 style="color:#1a3c5e;font-size:1rem;margin-bottom:.25rem">
+          <i class="fa fa-user-tie"></i> {{ lawyer.name }}
+        </h4>
+        {% if lawyer.specialization is defined %}
+        <span class="badge badge-label">{{ lawyer.specialization }}</span>
+        {% endif %}
+      </div>
+      {% if lawyer.rating != 'N/A' %}
+      <div style="text-align:right">
+        <div style="color:#d97706;font-weight:700;font-size:1.1rem">
+          ⭐ {{ lawyer.rating }}
+        </div>
+        {% if lawyer.reviews %}
+        <div style="font-size:.75rem;color:#64748b">{{ lawyer.reviews }} reviews</div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div style="font-size:.85rem;color:#475569;margin-bottom:.5rem">
+      <i class="fa fa-location-dot text-red"></i> {{ lawyer.address }}
+    </div>
+
+    {% if lawyer.phone is defined and lawyer.phone %}
+    <div style="font-size:.85rem;color:#475569;margin-bottom:.75rem">
+      <i class="fa fa-phone text-green"></i> {{ lawyer.phone }}
+    </div>
+    {% endif %}
+
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      {% if lawyer.open == true %}
+        <span class="badge badge-ready"><i class="fa fa-circle"></i> Open</span>
+      {% endif %}
+      <span class="badge badge-label">{{ lawyer.source }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+  <!-- Bar Council -->
+  <div class="section-card" style="border-top:3px solid #1a3c5e">
+    <h3><i class="fa fa-building-columns"></i> State Bar Council</h3>
+    <p style="font-weight:700;color:#1a3c5e;margin-bottom:.5rem">{{ result.bar_council.name }}</p>
+    <p style="font-size:.88rem;margin-bottom:.4rem">
+      <i class="fa fa-phone"></i> {{ result.bar_council.phone }}
+    </p>
+    <p style="font-size:.88rem;margin-bottom:.4rem">
+      <i class="fa fa-globe"></i>
+      <a href="{{ result.bar_council.website }}" target="_blank">{{ result.bar_council.website }}</a>
+    </p>
+    <p style="font-size:.85rem;color:#64748b">
+      <i class="fa fa-location-dot"></i> {{ result.bar_council.address }}
+    </p>
+    <div class="info-box" style="margin-top:.75rem;padding:.75rem">
+      <small>Verify any lawyer's registration at your State Bar Council before hiring.</small>
+    </div>
+  </div>
+
+  <!-- Free Legal Aid -->
+  <div class="section-card" style="border-top:3px solid #16a34a">
+    <h3><i class="fa fa-hand-holding-heart text-green"></i> Free Legal Aid</h3>
+    <p style="font-weight:700;color:#166534;margin-bottom:.5rem">{{ result.legal_aid.name }}</p>
+    <p style="font-size:.88rem;margin-bottom:.4rem">
+      <i class="fa fa-phone"></i>
+      <strong style="color:#16a34a">{{ result.legal_aid.phone }}</strong>
+    </p>
+    <p style="font-size:.88rem;margin-bottom:.4rem">
+      <i class="fa fa-globe"></i>
+      <a href="{{ result.legal_aid.website }}" target="_blank">{{ result.legal_aid.website }}</a>
+    </p>
+    <p style="font-size:.85rem;color:#475569;margin-bottom:.5rem">
+      {{ result.legal_aid.description }}
+    </p>
+    <p style="font-size:.83rem;color:#64748b">
+      <i class="fa fa-info-circle"></i> {{ result.legal_aid.state_body }}
+    </p>
+  </div>
+</div>
+
+<!-- Online Directories -->
+<div class="section-card">
+  <h3><i class="fa fa-globe"></i> Online Legal Directories (India)</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem">
+    {% for site in [
+      {"name": "Vakilsearch", "url": "https://vakilsearch.com", "desc": "Find lawyers, file cases"},
+      {"name": "LawRato", "url": "https://lawrato.com", "desc": "Free legal advice & lawyers"},
+      {"name": "Kaanoon", "url": "https://kaanoon.com", "desc": "Legal documents & lawyers"},
+      {"name": "LegalKart", "url": "https://legalkart.com", "desc": "Consult lawyers online"},
+      {"name": "MyAdvo", "url": "https://myadvo.in", "desc": "Verified Indian lawyers"},
+      {"name": "AdvocateKhoj", "url": "https://advocatekhoj.com", "desc": "Advocate directory"}
+    ] %}
+    <a href="{{ site.url }}" target="_blank" class="action-card" style="text-align:left;padding:1rem">
+      <i class="fa fa-external-link text-blue"></i>
+      <strong>{{ site.name }}</strong>
+      <small style="color:#64748b;display:block">{{ site.desc }}</small>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

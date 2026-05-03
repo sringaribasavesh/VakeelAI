@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Compare Contracts · VakeelAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-scale-balanced"></i> Contract Comparator</h2>
+</div>
+
+<div class="section-card">
+  <div class="info-box">
+    <i class="fa fa-star"></i>
+    <b>Unique Feature:</b> Compare two contracts side-by-side — see which clauses are missing,
+    different, or common. No other AI tool does document-vs-document legal comparison!
+  </div>
+  <h3>Select Two Contracts to Compare</h3>
+  <form method="POST" action="{{ url_for('comparator.index') }}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div class="form-group">
+        <label>Contract 1</label>
+        <select name="doc1_id" required>
+          <option value="">-- Select Contract --</option>
+          {% for doc in docs %}
+            <option value="{{ doc.id }}">{{ doc.original_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Contract 2</label>
+        <select name="doc2_id" required>
+          <option value="">-- Select Contract --</option>
+          {% for doc in docs %}
+            <option value="{{ doc.id }}">{{ doc.original_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">
+      <i class="fa fa-scale-balanced"></i> Compare Contracts
+    </button>
+  </form>
+</div>
+
+{% if result %}
+<div class="section-card answer-card">
+  <h3><i class="fa fa-robot"></i> AI Summary</h3>
+  <div class="answer-text">{{ result.summary }}</div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <i class="fa fa-file-contract"></i>
+    <div class="stat-number">{{ result.total_doc1 }}</div>
+    <div class="stat-label">{{ result.doc1_name[:20] }} clauses</div>
+  </div>
+  <div class="stat-card stat-green">
+    <i class="fa fa-file-contract"></i>
+    <div class="stat-number">{{ result.total_doc2 }}</div>
+    <div class="stat-label">{{ result.doc2_name[:20] }} clauses</div>
+  </div>
+  <div class="stat-card stat-purple">
+    <i class="fa fa-equals"></i>
+    <div class="stat-number">{{ result.common|length }}</div>
+    <div class="stat-label">Common Clauses</div>
+  </div>
+</div>
+
+<div class="risk-grid">
+  {% if result.only_in_doc1 %}
+  <div class="section-card">
+    <h3><i class="fa fa-circle text-blue"></i> Only in {{ result.doc1_name[:25] }}</h3>
+    {% for label in result.only_in_doc1 %}
+      <div class="missing-clause-item" style="background:#dbeafe;color:#1e40af">
+        <i class="fa fa-check"></i> {{ label }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if result.only_in_doc2 %}
+  <div class="section-card">
+    <h3><i class="fa fa-circle text-green"></i> Only in {{ result.doc2_name[:25] }}</h3>
+    {% for label in result.only_in_doc2 %}
+      <div class="missing-clause-item" style="background:#dcfce7;color:#166534">
+        <i class="fa fa-check"></i> {{ label }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+{% if result.common %}
+<div class="section-card">
+  <h3><i class="fa fa-equals"></i> Common Clauses (Side by Side)</h3>
+  {% for item in result.common %}
+  <div class="keyword-flag" style="border-color:#e2e8f0;background:#f8fafc">
+    <div class="kw-header">
+      <span class="badge badge-label">{{ item.label }}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.5rem">
+      <div>
+        <b style="font-size:.8rem;color:#64748b">{{ result.doc1_name[:30] }}</b>
+        <p style="font-size:.83rem;margin-top:.25rem">{{ item.doc1_text }}...</p>
+      </div>
+      <div>
+        <b style="font-size:.8rem;color:#64748b">{{ result.doc2_name[:30] }}</b>
+        <p style="font-size:.83rem;margin-top:.25rem">{{ item.doc2_text }}...</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

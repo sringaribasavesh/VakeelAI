@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · VakeelAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-home"></i> Welcome, {{ current_user.username }}</h2>
+  <a href="{{ url_for('documents.upload') }}" class="btn btn-primary">
+    <i class="fa fa-upload"></i> Upload Contract
+  </a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <i class="fa fa-file-contract"></i>
+    <div class="stat-number">{{ stats.total_docs }}</div>
+    <div class="stat-label">Total Documents</div>
+  </div>
+  <div class="stat-card stat-green">
+    <i class="fa fa-check-circle"></i>
+    <div class="stat-number">{{ stats.ready_docs }}</div>
+    <div class="stat-label">Processed</div>
+  </div>
+  <div class="stat-card stat-orange">
+    <i class="fa fa-exclamation-triangle"></i>
+    <div class="stat-number">{{ stats.medium_risk }}</div>
+    <div class="stat-label">Medium Risk</div>
+  </div>
+  <div class="stat-card stat-red">
+    <i class="fa fa-fire"></i>
+    <div class="stat-number">{{ stats.high_risk }}</div>
+    <div class="stat-label">High Risk</div>
+  </div>
+</div>
+
+<div class="section-card">
+  <h3><i class="fa fa-clock-rotate-left"></i> Recent Documents</h3>
+  {% if docs %}
+  <table class="data-table">
+    <thead>
+      <tr><th>Document</th><th>Status</th><th>Risk</th><th>Uploaded</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for doc in docs %}
+      <tr>
+        <td><i class="fa fa-file-pdf"></i> {{ doc.original_name }}</td>
+        <td><span class="badge badge-{{ doc.status }}">{{ doc.status }}</span></td>
+        <td>
+          {% if doc.risk_level %}
+            <span class="badge badge-risk-{{ doc.risk_level|lower }}">{{ doc.risk_level }}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td>{{ doc.uploaded_at.strftime('%d %b %Y') }}</td>
+        <td class="action-btns">
+          <a href="{{ url_for('documents.view', doc_id=doc.id) }}" class="btn btn-sm btn-outline">View</a>
+          {% if doc.status == 'ready' %}
+          <a href="{{ url_for('qa.ask', doc_id=doc.id) }}" class="btn btn-sm btn-primary">Ask AI</a>
+          <a href="{{ url_for('risk.report', doc_id=doc.id) }}" class="btn btn-sm btn-warning">Risk</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <i class="fa fa-file-circle-plus"></i>
+    <p>No documents yet. <a href="{{ url_for('documents.upload') }}">Upload your first contract</a>.</p>
+  </div>
+  {% endif %}
+</div>
+
+<div class="quick-actions">
+  <h3>Quick Actions</h3>
+  <div class="action-cards">
+    <a href="{{ url_for('documents.upload') }}" class="action-card">
+      <i class="fa fa-upload"></i><span>Upload Contract</span>
+    </a>
+    <a href="{{ url_for('draft.create') }}" class="action-card">
+      <i class="fa fa-pen-nib"></i><span>Generate Draft</span>
+    </a>
+    <a href="{{ url_for('documents.index') }}" class="action-card">
+      <i class="fa fa-folder-open"></i><span>My Documents</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Ask AI · {{ doc.original_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="fa fa-robot"></i> Legal Q&A — {{ doc.original_name }}</h2>
+  <a href="{{ url_for('documents.view', doc_id=doc.id) }}" class="btn btn-outline">
+    <i class="fa fa-arrow-left"></i> Back to Document
+  </a>
+</div>
+
+<div class="qa-layout">
+  <!-- Query Form -->
+  <div class="section-card">
+    <h3><i class="fa fa-circle-question"></i> Ask a Legal Question</h3>
+    <form method="POST" action="{{ url_for('qa.ask', doc_id=doc.id) }}">
+      <div class="form-group">
+        <textarea name="query" rows="3" placeholder="e.g. What are the termination conditions? What is the governing law? What are the confidentiality obligations?"
+                  required style="resize:vertical"></textarea>
+      </div>
+      <div class="sample-queries">
+        <b>Sample questions:</b>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="setQuery('What are the termination conditions?')">Termination conditions</button>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="setQuery('What is the governing law?')">Governing law</button>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="setQuery('What are the payment terms?')">Payment terms</button>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="setQuery('What are the confidentiality obligations?')">Confidentiality</button>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:1rem">
+        <i class="fa fa-paper-plane"></i> Get Answer
+      </button>
+    </form>
+  </div>
+
+  <!-- Answer -->
+  {% if result %}
+  <div class="section-card answer-card">
+    <h3><i class="fa fa-comment-dots"></i> AI Answer
+      <span class="badge badge-info">{{ result.context_used }} clauses used</span>
+    </h3>
+    <div class="answer-text">{{ result.answer }}</div>
+
+    {% if result.citations %}
+    <div class="citations">
+      <h4><i class="fa fa-bookmark"></i> Source Clauses</h4>
+      {% for c in result.citations %}
+      <div class="citation-item">
+        <div class="citation-meta">
+          <span class="badge badge-label">{{ c.label }}</span>
+          <b>{{ c.title }}</b>
+          <span class="text-muted">· Page {{ c.page }} · Match {{ "%.0f"|format(c.similarity*100) }}%</span>
+        </div>
+        <p class="citation-text">{{ c.text[:300] }}{% if c.text|length > 300 %}…{% endif %}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function setQuery(q) {
+  document.querySelector('textarea[name="query"]').value = q;
+}
+</script>
+{% endblock %}
